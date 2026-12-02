@@ -1,0 +1,19 @@
+name: Hello pipeline
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    paths-ignore: ['deploy/**', 'bootstrap/**', '**.md']
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ${{ vars.LAB_RUNNER || 'ubuntu-24.04' }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s tests -v
+      - run: docker build -t hello:tested .
+      - run: bash scripts/integration.sh hello:tested
